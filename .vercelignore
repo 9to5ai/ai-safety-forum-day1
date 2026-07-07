@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.git/
+.DS_Store
+verification-*.png
+*.docx
+render_*/
+granola_all_images/
+granola_image_probe/
+granola_session_images/
+notebooklm_slide_outputs/
+outputs/
+presentation_work/
+tmp/

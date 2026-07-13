@@ -25,4 +25,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: docker compose config
+      - run: docker build .
+      - run: docker compose run --rm opa test /policies

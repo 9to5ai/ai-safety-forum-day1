@@ -18,7 +18,7 @@ services:
     volumes:
       - ./policies:/policies:ro
     healthcheck:
-      test: ["CMD", "/opa", "eval", "true"]
+      test: ["CMD", "/opa", "eval", "--server", "http://127.0.0.1:8181", "true"]
       interval: 5s
       timeout: 2s
       retries: 10
@@ -31,4 +31,3 @@ networks:
     internal: true
 volumes:
   aap-data:
-

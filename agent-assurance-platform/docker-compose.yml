@@ -1,0 +1,33 @@
+services:
+  app:
+    build: .
+    environment:
+      AAP_POLICY_MODE: opa
+      OPA_URL: http://opa:8181
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      opa:
+        condition: service_healthy
+    volumes:
+      - aap-data:/app/data
+    networks: [aap-internal]
+  opa:
+    image: openpolicyagent/opa:1.7.1-static
+    command: ["run", "--server", "--addr=0.0.0.0:8181", "/policies"]
+    volumes:
+      - ./policies:/policies:ro
+    healthcheck:
+      test: ["CMD", "/opa", "eval", "--server", "http://127.0.0.1:8181", "true"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [aap-internal]
+networks:
+  aap-internal:
+    internal: true
+volumes:
+  aap-data:

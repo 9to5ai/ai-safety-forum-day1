@@ -1,0 +1,32 @@
+name: AAP CI
+on:
+  pull_request:
+    paths:
+      - "agent-assurance-platform/**"
+      - ".github/workflows/aap-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "agent-assurance-platform/**"
+      - ".github/workflows/aap-ci.yml"
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent-assurance-platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: agent-assurance-platform/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: docker compose config
+      - run: docker build .
+      - run: docker compose run --rm opa test /policies

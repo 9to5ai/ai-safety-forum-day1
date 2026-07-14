@@ -5,7 +5,11 @@ import { agentConfigurationSchema } from "./validation";
 import { evidenceHash } from "./hash";
 import type { AgentConfiguration, AgentRecord, EvidenceEvent } from "./types";
 
-const DEFAULT_PATH = path.join(process.cwd(), "data", "aap.db");
+// Vercel's function bundle is read-only; /tmp is the writable runtime volume.
+// Local and container deployments keep the durable project-local default.
+const DEFAULT_PATH = process.env.VERCEL
+  ? path.join("/tmp", "aap.db")
+  : path.join(process.cwd(), "data", "aap.db");
 let singleton: Database.Database | undefined;
 
 const migration = `
